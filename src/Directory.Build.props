@@ -1,0 +1,24 @@
+<Project>
+
+	<PropertyGroup>
+		<TargetFramework>net462</TargetFramework>
+		<LangVersion>13</LangVersion>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+		<Version Condition="'$(Version)'==''">4.0.0.0</Version>
+		<OutputPath>$(MSBuildThisFileDirectory)..\bin\$(Configuration)\</OutputPath>
+		<CheckEolTargetFramework>false</CheckEolTargetFramework>
+		<DisableImplicitNuGetFallbackFolder>true</DisableImplicitNuGetFallbackFolder>
+		<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+		<DebugType>portable</DebugType>
+		<DebugSymbols>true</DebugSymbols>
+		<Company>NUnit Software</Company>
+		<Product>NUnit V2 Framework Driver</Product>
+		<Copyright>Copyright (c) 2008-2026 Charlie Poole</Copyright>
+		<Trademark>NUnit is a trademark of NUnit Software</Trademark>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" PrivateAssets="all" />
+	</ItemGroup>
+
+</Project>
