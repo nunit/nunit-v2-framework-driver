@@ -1,29 +1,9 @@
-﻿// ***********************************************************************
-// Copyright (c) 2008-2021 Charlie Poole
-//
-// Permission is hereby granted, free of charge, to any person obtaining
-// a copy of this software and associated documentation files (the
-// "Software"), to deal in the Software without restriction, including
-// without limitation the rights to use, copy, modify, merge, publish,
-// distribute, sublicense, and/or sell copies of the Software, and to
-// permit persons to whom the Software is furnished to do so, subject to
-// the following conditions:
-// 
-// The above copyright notice and this permission notice shall be
-// included in all copies or substantial portions of the Software.
-// 
-// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-// MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-// NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-// LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-// OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-// WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-// ***********************************************************************
+﻿// Copyright (c) Charlie Poole and Contributors. MIT License - see LICENSE.txt
 
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading.Tasks;
 using System.Xml;
 using NUnit.Core;
 using NUnit.Core.Filters;
@@ -31,7 +11,10 @@ using NUnit.Engine.Extensibility;
 
 namespace NUnit.Engine.Drivers
 {
-    [Extension]
+    /// <summary>
+    /// Driver for tests built against the NUnit V2 framework. Instances are
+    /// created by <see cref="NUnit2DriverFactory"/>, which is the extension.
+    /// </summary>
     public class NUnit2FrameworkDriver : IFrameworkDriver
     {
         // TODO: The id should not be hard-coded
@@ -55,19 +38,17 @@ namespace NUnit.Engine.Drivers
         /// Create a new NUnit2FrameworkDriver
         /// </summary>
         /// <param name="testDomain">The AppDomain to use for the runner</param>
-        /// <remarks>
-        /// The framework assembly name is needed because this driver is used for both the
-        /// nunit.framework 2.x and nunitlite 1.0.
-        /// </remarks>
-        public NUnit2FrameworkDriver(AppDomain testDomain)
+        /// <param name="id">The driver id: the string form of an integer, as the V2 runner requires</param>
+        public NUnit2FrameworkDriver(AppDomain testDomain, string id)
         {
             _testDomain = testDomain;
+            ID = id;
 
             var initializer = DomainInitializer.CreateInstance(_testDomain);
             initializer.InitializeDomain((int)InternalTrace.Level);
         }
 
-        public string ID { get; set; }
+        public string ID { get; }
 
         private TestRunner Runner {
             get
@@ -133,6 +114,19 @@ namespace NUnit.Engine.Drivers
             return result.ToXml(true).OuterXml;
         }
 
+        /// <summary>
+        /// Runs the tests on a background task. Progress, including the final
+        /// assembly result, is reported only through the listener.
+        /// </summary>
+        /// <remarks>
+        /// The agent runs tests asynchronously by calling Run on a worker thread,
+        /// so it doesn't call this method; it's here to complete the interface.
+        /// </remarks>
+        public void RunAsync(ITestEventListener listener, string filter)
+        {
+            Task.Run(() => Run(listener, filter));
+        }
+
         public string Explore(string filter)
         {
             if (Runner.Test == null)
@@ -143,7 +137,20 @@ namespace NUnit.Engine.Drivers
             return Runner.Test.ToXml(v2Filter).OuterXml;
         }
 
-        public void StopRun(bool force)
+        /// <summary>
+        /// Cancels the ongoing run. NUnit V2 has only one way to stop a run,
+        /// so this is the same as <see cref="ForcedStop"/>.
+        /// </summary>
+        public void RequestStop()
+        {
+            Runner.CancelRun();
+        }
+
+        /// <summary>
+        /// Cancels the ongoing run. NUnit V2 has only one way to stop a run,
+        /// so this is the same as <see cref="RequestStop"/>.
+        /// </summary>
+        public void ForcedStop()
         {
             Runner.CancelRun();
         }

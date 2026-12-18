@@ -14,6 +14,17 @@ We __will__ do a mix of the following:
 
 3. Provide occasional new features designed to help users move toward an eventual NUnit 3 conversion.
 
+## Building
+
+```
+build -t Test
+build -t Package
+```
+
+`build` wraps the [NUnit.Cake.Recipe](https://github.com/nunit/NUnit.Cake.Recipe) Cake script.
+The GitHub Actions workflows follow the standard templates kept with the recipe, in
+[NUnit.Cake.Recipe/templates/github-actions](https://github.com/nunit/NUnit.Cake.Recipe/tree/main/templates/github-actions).
+
 ## LICENSE
 
 The NUnit V2 Framework Driver is licensed under the MIT license. See LICENSE.txt in the root of this distribution.

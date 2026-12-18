@@ -179,4 +179,6 @@ images
 MockAssemblyResult.xml
 PortabilityAnalysis*.html
 tools
-!tools/packages.config
+
+# Cake recipe output
+build-results/
