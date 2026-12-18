@@ -6,8 +6,8 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- The driver still uses the V3 engine API. Moving to the V4 API is a separate step. -->
-		<PackageVersion Include="NUnit.Engine.Api" Version="3.8.0" />
+		<PackageVersion Include="NUnit.Engine.Api" Version="4.0.0-beta.102" />
+		<PackageVersion Include="NUnit.Extensibility.Api" Version="4.0.0-beta.7" />
 		<PackageVersion Include="NUnitV2.Core" Version="2.7.1" />
 		<!-- Framework used by the unit tests. v2-test-assembly overrides it with NUnit 2.6.4. -->
 		<PackageVersion Include="NUnit" Version="4.6.1" />

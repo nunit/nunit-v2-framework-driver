@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Threading;
 using System.Xml;
 using NUnit.Framework;
 
@@ -31,7 +32,7 @@ namespace NUnit.Engine.Drivers.Tests
         public void CreateDriver()
         {
             var domain = AppDomain.CreateDomain(V2_DOMAIN_NAME, null, V2_TEST_PATH, null, false);
-            _driver = new NUnit2FrameworkDriver(domain) { ID = "1" };
+            _driver = new NUnit2FrameworkDriver(domain, "1");
             var settings = new Dictionary<string, object>();
             PerformBasicResultChecks(_driver.Load(ASSEMBLY_PATH, settings));
         }
@@ -75,6 +76,54 @@ namespace NUnit.Engine.Drivers.Tests
             XmlNode result = GetResult(_driver.Run(null, EMPTY_FILTER));
             PerformBasicResultChecks(result);
             Assert.That(result.SelectNodes("//test-case").Count, Is.EqualTo(NON_EXPLICIT_TESTS));
+        }
+
+        [Test]
+        public void RunAsync()
+        {
+            var listener = new AssemblyFinishedListener();
+
+            _driver.RunAsync(listener, EMPTY_FILTER);
+
+            Assert.That(listener.Finished.WaitOne(TimeSpan.FromSeconds(30)), Is.True, "Run did not finish");
+            PerformBasicResultChecks(listener.AssemblyResult);
+            // Each result is reported without its children, so count the test case events
+            Assert.That(listener.TestCaseResults, Is.EqualTo(NON_EXPLICIT_TESTS));
+        }
+
+        [Test]
+        public void RequestStopWithNoRunInProgress()
+        {
+            Assert.That(() => _driver.RequestStop(), Throws.Nothing);
+        }
+
+        [Test]
+        public void ForcedStopWithNoRunInProgress()
+        {
+            Assert.That(() => _driver.ForcedStop(), Throws.Nothing);
+        }
+
+        // Counts test case results and records the assembly-level result,
+        // which is the last event of a run
+        private class AssemblyFinishedListener : ITestEventListener
+        {
+            public ManualResetEvent Finished { get; } = new ManualResetEvent(false);
+            public XmlNode AssemblyResult { get; private set; }
+            public int TestCaseResults { get; private set; }
+
+            public void OnTestEvent(string report)
+            {
+                var doc = new XmlDocument();
+                doc.LoadXml(report);
+                var node = doc.FirstChild;
+                if (node.Name == "test-case")
+                    TestCaseResults++;
+                else if (node.Name == "test-suite" && node.Attributes["type"]?.Value == "Assembly")
+                {
+                    AssemblyResult = node;
+                    Finished.Set();
+                }
+            }
         }
 
         private XmlNode GetResult(string xml)

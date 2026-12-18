@@ -10,6 +10,7 @@
 		<PackageReference Include="NUnit" />
 		<PackageReference Include="NUnitLite" />
 		<PackageReference Include="NUnit.Engine.Api" />
+		<PackageReference Include="NUnit.Extensibility.Api" />
 		<PackageReference Include="NUnitV2.Core" />
 	</ItemGroup>
 
