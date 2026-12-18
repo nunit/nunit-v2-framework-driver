@@ -19,6 +19,11 @@
   <Folder Name="/Solution Items/.config/">
     <File Path=".config/dotnet-tools.json" />
   </Folder>
+  <Folder Name="/Solution Items/.github/" />
+  <Folder Name="/Solution Items/.github/workflows/">
+    <File Path=".github/workflows/CI.yml" />
+    <File Path=".github/workflows/Release.yml" />
+  </Folder>
   <Folder Name="/Solution Items/choco/">
     <File Path="choco/nunit-v2-driver.nuspec" />
     <File Path="choco/VERIFICATION.txt" />
