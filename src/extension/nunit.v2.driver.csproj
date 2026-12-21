@@ -11,4 +11,7 @@
 		<PackageReference Include="NUnitV2.Core" />
 	</ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="nunit.v2.driver.tests" />
+  </ItemGroup>
 </Project>

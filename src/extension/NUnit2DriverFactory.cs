@@ -17,6 +17,12 @@ namespace NUnit.Engine.Drivers
         private const string NUNIT_FRAMEWORK = "nunit.framework";
         private const string NUNITLITE_FRAMEWORK = "nunitlite";
 
+        static NUnit2DriverFactory()
+        {
+            // The V2 runner's assemblies must be resolvable before any driver is created
+            CoreAssemblyResolver.Install();
+        }
+
         /// <summary>
         /// Gets a flag indicating whether a given assembly name and version
         /// represent a test framework supported by this factory.
