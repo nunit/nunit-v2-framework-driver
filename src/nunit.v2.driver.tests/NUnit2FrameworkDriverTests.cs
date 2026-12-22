@@ -1,30 +1,10 @@
-﻿// ***********************************************************************
-// Copyright (c) 2008-2021 Charlie Poole
-//
-// Permission is hereby granted, free of charge, to any person obtaining
-// a copy of this software and associated documentation files (the
-// "Software"), to deal in the Software without restriction, including
-// without limitation the rights to use, copy, modify, merge, publish,
-// distribute, sublicense, and/or sell copies of the Software, and to
-// permit persons to whom the Software is furnished to do so, subject to
-// the following conditions:
-// 
-// The above copyright notice and this permission notice shall be
-// included in all copies or substantial portions of the Software.
-// 
-// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-// EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-// MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-// NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-// LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-// OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-// WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-// ***********************************************************************
+﻿// Copyright (c) Charlie Poole and Contributors. MIT License - see LICENSE.txt
 
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Threading;
 using System.Xml;
 using NUnit.Framework;
 
@@ -52,7 +32,7 @@ namespace NUnit.Engine.Drivers.Tests
         public void CreateDriver()
         {
             var domain = AppDomain.CreateDomain(V2_DOMAIN_NAME, null, V2_TEST_PATH, null, false);
-            _driver = new NUnit2FrameworkDriver(domain) { ID = "1" };
+            _driver = new NUnit2FrameworkDriver(domain, "1");
             var settings = new Dictionary<string, object>();
             PerformBasicResultChecks(_driver.Load(ASSEMBLY_PATH, settings));
         }
@@ -96,6 +76,54 @@ namespace NUnit.Engine.Drivers.Tests
             XmlNode result = GetResult(_driver.Run(null, EMPTY_FILTER));
             PerformBasicResultChecks(result);
             Assert.That(result.SelectNodes("//test-case").Count, Is.EqualTo(NON_EXPLICIT_TESTS));
+        }
+
+        [Test]
+        public void RunAsync()
+        {
+            var listener = new AssemblyFinishedListener();
+
+            _driver.RunAsync(listener, EMPTY_FILTER);
+
+            Assert.That(listener.Finished.WaitOne(TimeSpan.FromSeconds(30)), Is.True, "Run did not finish");
+            PerformBasicResultChecks(listener.AssemblyResult);
+            // Each result is reported without its children, so count the test case events
+            Assert.That(listener.TestCaseResults, Is.EqualTo(NON_EXPLICIT_TESTS));
+        }
+
+        [Test]
+        public void RequestStopWithNoRunInProgress()
+        {
+            Assert.That(() => _driver.RequestStop(), Throws.Nothing);
+        }
+
+        [Test]
+        public void ForcedStopWithNoRunInProgress()
+        {
+            Assert.That(() => _driver.ForcedStop(), Throws.Nothing);
+        }
+
+        // Counts test case results and records the assembly-level result,
+        // which is the last event of a run
+        private class AssemblyFinishedListener : ITestEventListener
+        {
+            public ManualResetEvent Finished { get; } = new ManualResetEvent(false);
+            public XmlNode AssemblyResult { get; private set; }
+            public int TestCaseResults { get; private set; }
+
+            public void OnTestEvent(string report)
+            {
+                var doc = new XmlDocument();
+                doc.LoadXml(report);
+                var node = doc.FirstChild;
+                if (node.Name == "test-case")
+                    TestCaseResults++;
+                else if (node.Name == "test-suite" && node.Attributes["type"]?.Value == "Assembly")
+                {
+                    AssemblyResult = node;
+                    Finished.Set();
+                }
+            }
         }
 
         private XmlNode GetResult(string xml)
