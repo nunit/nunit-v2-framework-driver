@@ -3,6 +3,10 @@
 // Comment out above line and uncomment below for local tests of recipe changes
 //#load ../NUnit.Cake.Recipe/recipe/*.cake
 
+// This version of the driver is only for the NUnit 4 engine, so builds are at least 4.0.
+// MinVer reads this setting. Without it, builds after the 3.9.0 tag would be 3.9.1-alpha.
+System.Environment.SetEnvironmentVariable("MinVerMinimumMajorMinor", "4.0");
+
 // Initialize BuildSettings
 BuildSettings.Initialize(
 	Context,
@@ -14,9 +18,8 @@ BuildSettings.Initialize(
 	unitTestRunner: new NUnitLiteRunner(),
 	unitTests: "**/nunit.v2.driver.tests.exe");
 
-// No package tests yet. The V4 console only runs drivers once the agents load
-// driver extensions (nunit/nunit.agent.core#21), and this build still uses the
-// V3 engine API.
+// No package tests yet. They need agents that load driver extensions, and none
+// have been released (nunit/nunit-console#1978).
 
 //////////////////////////////////////////////////////////////////////
 // NUGET PACKAGE
