@@ -1,5 +1,5 @@
 // Load the recipe
-#load nuget:?package=NUnit.Cake.Recipe&version=2.0.0-beta.7
+#load nuget:?package=NUnit.Cake.Recipe&version=2.0.0-beta.8
 // Comment out above line and uncomment below for local tests of recipe changes
 //#load ../NUnit.Cake.Recipe/recipe/*.cake
 
@@ -18,8 +18,30 @@ BuildSettings.Initialize(
 	unitTestRunner: new NUnitLiteRunner(),
 	unitTests: "**/nunit.v2.driver.tests.exe");
 
-// No package tests yet. They need agents that load driver extensions, and none
-// have been released (nunit/nunit-console#1978).
+//////////////////////////////////////////////////////////////////////
+// PACKAGE TESTS
+//////////////////////////////////////////////////////////////////////
+
+// Framework drivers are loaded by agents, so the tests are run directly by the
+// .NET Framework agent, which must be installed beside the driver.
+var Net462Agent = new ExtensionSpecifier(
+	"NUnit.Extension.Net462PluggableAgent", "nunit-extension-net462-pluggable-agent", "4.2.0-beta.1");
+
+const string AGENT_EXE = "/tools/agent/nunit-agent-net462.exe";
+
+var PackageTests = new PackageTest[] {
+	new PackageTest(1, "V2TestAssemblyTest")
+	{
+		Description = "Run v2-test-assembly.dll, which uses NUnit 2.6.4, in the .NET Framework agent",
+		Arguments = "net462/v2-tests/v2-test-assembly.dll",
+		ExpectedResult = new ExpectedResult("Passed")
+		{
+			Total = 76, Passed = 76, Failed = 0, Warnings = 0, Inconclusive = 0, Skipped = 0,
+			Assemblies = new [] { new ExpectedAssemblyResult("v2-test-assembly.dll") }
+		},
+		ExtensionsNeeded = new [] { Net462Agent }
+	}
+};
 
 //////////////////////////////////////////////////////////////////////
 // NUGET PACKAGE
@@ -32,7 +54,10 @@ BuildSettings.Packages.Add(
 		checks: new PackageCheck[] {
 			HasFiles("LICENSE.txt", "CHANGES.txt", "nunit_256.png"),
 			HasDirectory("tools").WithFiles(
-				"nunit.v2.driver.addins", "nunit.v2.driver.dll", "nunit.core.dll", "nunit.core.interfaces.dll") }
+				"nunit.v2.driver.addins", "nunit.v2.driver.dll", "nunit.core.dll", "nunit.core.interfaces.dll") },
+		testRunner: new AgentRunner(
+			BuildSettings.NuGetTestDirectory + Net462Agent.NuGetPackage.Id + "." + Net462Agent.NuGetPackage.Version + AGENT_EXE),
+		tests: PackageTests
 	));
 
 //////////////////////////////////////////////////////////////////////
@@ -46,7 +71,10 @@ BuildSettings.Packages.Add(
 		checks: new PackageCheck[] {
 			HasDirectory("tools").WithFiles(
 				"LICENSE.txt", "CHANGES.txt", "VERIFICATION.txt", "nunit_256.png", "nunit.v2.driver.addins",
-				"nunit.v2.driver.dll", "nunit.core.dll", "nunit.core.interfaces.dll") }
+				"nunit.v2.driver.dll", "nunit.core.dll", "nunit.core.interfaces.dll") },
+		testRunner: new AgentRunner(
+			BuildSettings.ChocolateyTestDirectory + Net462Agent.ChocoPackage.Id + "." + Net462Agent.ChocoPackage.Version + AGENT_EXE),
+		tests: PackageTests
 	));
 
 //////////////////////////////////////////////////////////////////////

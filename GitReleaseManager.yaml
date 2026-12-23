@@ -1,5 +1,6 @@
 # The labels that will be used to include issues in release notes.
 issue-labels-include:
+- Breaking Change
 - Feature
 - Enhancement
 - Bug
@@ -23,12 +24,12 @@ create:
   footer-content: >-
     There are two different packages available for the extension.
     <ul>
-    <li>For a chocolatey install: `nunit-extension-nunit-v2-result-writer.{milestone}.nupkg`
-    <li>For a nuget install: `NUnit.Extension.NUnitV2ResultWriter.{milestone}.nupkg`
+    <li>For a chocolatey install: `nunit-extension-nunit-v2-driver.{milestone}.nupkg`
+    <li>For a nuget install: `NUnit.Extension.NUnitV2Driver.{milestone}.nupkg`
     </ul>
     You may also download the extension from
-    [chocolatey.org](https://chocolatey.org/packages/nunit-extension-nunit-v2-result-writer/) 
-    or [nuget.org](https://nuget.org/packages/NUnit.Extension.NUnitV2ResultWriter/).
+    [chocolatey.org](https://chocolatey.org/packages/nunit-extension-nunit-v2-driver/) 
+    or [nuget.org](https://nuget.org/packages/NUnit.Extension.NUnitV2Driver/).
   footer-includes-milestone: true
   milestone-replace-text: '{milestone}'
   include-sha-section: true
@@ -52,5 +53,5 @@ close:
     The release is available on:
 
     - [GitHub Release](https://github.com/{owner}/{repository}/releases/tag/{milestone})
-    - [NuGet Package](https://www.nuget.org/packages/NUnit.Extension.NUnitV2ResultWriter/{milestone})
-    - [Chocolatey Package](https://chocolatey.org/packages/nunit-extension-nunit-v2-result-writer/{milestone})
+    - [NuGet Package](https://www.nuget.org/packages/NUnit.Extension.NUnitV2Driver/{milestone})
+    - [Chocolatey Package](https://chocolatey.org/packages/nunit-extension-nunit-v2-driver/{milestone})
